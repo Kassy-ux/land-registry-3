@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.location.href = '/'
     }
     window.ethereum.on('accountsChanged', handleAccountChange)
-    return () => window.ethereum.removeListener('accountsChanged', handleAccountChange)
+    return () => window.ethereum?.removeListener('accountsChanged', handleAccountChange)
   }, [])
 
   const connectWallet = async () => {

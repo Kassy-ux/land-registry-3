@@ -1,9 +1,19 @@
 {
   "name": "land-registry-monorepo",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev:web": "pnpm --filter web dev",
     "dev:api": "pnpm --filter api dev",
-    "build": "pnpm --filter web build && pnpm --filter api build"
+    "dev:web": "pnpm --filter web dev",
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "build:api": "pnpm --filter api build",
+    "build:web": "pnpm --filter web build",
+    "build": "pnpm --parallel --filter api --filter web build",
+    "contracts:compile": "pnpm --filter contracts compile",
+    "contracts:test": "pnpm --filter contracts test",
+    "contracts:deploy": "pnpm --filter contracts deploy:sepolia"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
   }
 }

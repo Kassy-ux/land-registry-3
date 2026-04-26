@@ -128,7 +128,7 @@ export async function exportParcels(req: Request, res: Response) {
     })
     const csv = [
       'ID,Title Number,Location,Size,Status,Owner,Registered',
-      ...parcels.map(p => {
+      ...parcels.map((p: any) => {
         const owner = p.ownerships[0]?.user?.name || 'Unknown'
         return `${p.id},"${p.titleNumber}","${p.location}",${p.size},${p.status},"${owner}",${new Date(p.createdAt).toLocaleDateString()}`
       })

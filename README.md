@@ -5,27 +5,29 @@ This repository is a monorepo for a blockchain-based land registry system. It is
 ## Project Structure
 
 - **apps/**: Contains the applications for the project.
-  - **web/**: This directory will hold the code for the web application.
-  - **api/**: This directory will hold the code for the API application.
+  - **web/**: Web application for the land registry system.
+  - **api/**: Backend API server with Express and Prisma.
 
-- **contracts/**: This directory is designated for the smart contracts related to the land registry system.
-
-- **packages/**: Contains shared libraries and code that can be utilized across different applications.
-  - **shared/**: This directory will contain shared code or libraries.
+- **contracts/**: Smart contracts for the land registry system (Solidity + Hardhat).
 
 ## Configuration Files
 
-- **pnpm-workspace.yaml**: Defines the workspace configuration for pnpm, specifying the locations of the packages in the monorepo, which includes `apps/*`, `contracts`, and `packages/*`.
+- **pnpm-workspace.yaml**: Defines the workspace configuration for pnpm, specifying `apps/*` and `contracts`.
 
-- **package.json**: The configuration file for the monorepo, marked as private, and includes scripts for development and building the web and API applications.
+- **package.json**: The configuration file for the monorepo, marked as private, and includes scripts for development and building the applications.
 
 - **.gitignore**: Specifies files and directories to be ignored by Git, including `node_modules`, `dist`, `.env`, `artifacts`, `cache`, and `typechain-types`.
 
-- **.env.example**: A template for environment variables, containing keys for `DATABASE_URL`, `JWT_SECRET`, `PRIVATE_KEY`, `SEPOLIA_RPC_URL`, `PINATA_API_KEY`, `PINATA_SECRET_KEY`, `VITE_API_URL`, `VITE_LAND_REGISTRY_ADDRESS`, `VITE_OWNERSHIP_ADDRESS`, and `VITE_VERIFICATION_ADDRESS`, all with empty values.
+- **.env.example**: A template for environment variables. Copy this to `.env` and fill in your values.
 
 ## Getting Started
 
-To get started with the project, clone the repository and install the dependencies using pnpm. You can run the development servers for the web and API applications using the provided scripts in the root `package.json`.
+1. Copy `.env.example` to `.env` and fill in your configuration
+2. Install dependencies: `pnpm install`
+3. Run development servers: `pnpm dev`
+4. Or run individually:
+   - API: `pnpm dev:api`
+   - Web: `pnpm dev:web`
 
 ## Contributing
 
