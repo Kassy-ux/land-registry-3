@@ -34,7 +34,7 @@ export default function SearchRecords() {
     }
   }
 
-  const copyAddress = (address: string, label: string) => {
+  const copyAddress = (address: string) => {
     navigator.clipboard.writeText(address)
     setCopiedAddress(address)
     toast.success('Copied!', { duration: 2000 })
@@ -115,7 +115,7 @@ export default function SearchRecords() {
                       {result.currentOwnerWallet}
                     </p>
                     <button
-                      onClick={() => copyAddress(result.currentOwnerWallet, 'Owner address')}
+                      onClick={() => copyAddress(result.currentOwnerWallet)}
                       className="shrink-0 p-1.5 hover:bg-green-100 rounded-lg transition"
                       title="Copy address"
                     >
@@ -138,7 +138,7 @@ export default function SearchRecords() {
               <div className="flex items-center gap-2 bg-gray-50 rounded-xl p-3">
                 <p className="font-mono text-xs text-gray-700 break-all flex-1">{result.onChain.currentOwner}</p>
                 <button
-                  onClick={() => copyAddress(result.onChain.currentOwner, 'Blockchain address')}
+                  onClick={() => copyAddress(result.onChain.currentOwner)}
                   className="shrink-0 p-1.5 hover:bg-gray-100 rounded-lg transition"
                   title="Copy address"
                 >
