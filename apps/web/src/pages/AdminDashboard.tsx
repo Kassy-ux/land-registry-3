@@ -146,7 +146,7 @@ function Overview() {
         <div className="bg-white border border-gray-200 rounded-2xl p-6">
           <h3 className="font-semibold text-gray-900 mb-1">Parcel Status</h3>
           <p className="text-xs text-gray-400 mb-4">Distribution by approval state</p>
-          <div className="h-64">
+          <div className="w-full h-64">
             {pieData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-sm text-gray-400">No data yet</div>
             ) : (
@@ -166,7 +166,7 @@ function Overview() {
         <div className="bg-white border border-gray-200 rounded-2xl p-6">
           <h3 className="font-semibold text-gray-900 mb-1">System Volume</h3>
           <p className="text-xs text-gray-400 mb-4">Records across the platform</p>
-          <div className="h-64">
+          <div className="w-full h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
