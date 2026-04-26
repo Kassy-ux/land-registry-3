@@ -1,0 +1,14 @@
+node_modules
+.git
+.env
+.env.local
+*.log
+dist
+.turbo
+.vercel
+contracts/artifacts
+contracts/cache
+contracts/typechain-types
+apps/api/prisma/migrations
+*.test.ts
+*.spec.ts
