@@ -44,7 +44,7 @@ export default function Sidebar({
   const content = (
     <>
       <div className={`flex items-center gap-3 p-4 border-b-2 border-[#BB0000] ${collapsed ? 'justify-center' : ''}`}>
-        <div className={`${a.bg} w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md`}>
+        <div className={`${a.bg} w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-md`}>
           <Landmark className="w-5 h-5 text-white" />
         </div>
         {!collapsed && (
@@ -78,7 +78,7 @@ export default function Sidebar({
                 } ${collapsed ? 'justify-center' : ''}`
               }
             >
-              <Icon className="w-5 h-5 flex-shrink-0" />
+              <Icon className="w-5 h-5 shrink-0" />
               {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
               {!collapsed && item.badge !== undefined && item.badge > 0 && (
                 <span className="bg-red-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">

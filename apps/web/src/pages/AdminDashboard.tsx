@@ -265,7 +265,7 @@ function Users() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg animate-in fade-in duration-200">
             {/* Header */}
-            <div className="bg-gradient-to-r from-[#006600] to-[#005500] p-6 rounded-t-2xl relative overflow-hidden">
+            <div className="bg-linear-to-r from-[#006600] to-[#005500] p-6 rounded-t-2xl relative overflow-hidden">
               <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_20%,white,transparent_60%)]" />
               <div className="relative flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -408,7 +408,7 @@ function Users() {
 
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[640px]">
+          <table className="w-full text-sm min-w-160">
             <thead className="bg-gray-50 border-b-2 border-gray-200">
               <tr>
                 <th className="text-left px-5 py-4 text-gray-700 font-semibold">Name</th>
@@ -502,7 +502,7 @@ function Parcels() {
 
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[840px]">
+          <table className="w-full text-sm min-w-210">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="text-left px-4 py-3 text-gray-600 font-medium">Title</th>
@@ -561,7 +561,7 @@ function Transactions() {
       <p className="text-gray-500 text-sm mb-6">All ownership transactions.</p>
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[640px]">
+          <table className="w-full text-sm min-w-160">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="text-left px-4 py-3 text-gray-600 font-medium">Parcel</th>
@@ -630,7 +630,7 @@ function Blockchain() {
 
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[640px]">
+          <table className="w-full text-sm min-w-160">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="text-left px-4 py-3 text-gray-600 font-medium">Block Hash</th>
@@ -694,7 +694,7 @@ function Settings() {
               </div>
               {c.addr && (
                 <a href={`https://sepolia.etherscan.io/address/${c.addr}`} target="_blank" rel="noreferrer"
-                  className="text-xs text-purple-500 hover:underline flex items-center gap-1 flex-shrink-0">
+                  className="text-xs text-purple-500 hover:underline flex items-center gap-1 shrink-0">
                   Etherscan <ExternalLink className="w-3 h-3" />
                 </a>
               )}

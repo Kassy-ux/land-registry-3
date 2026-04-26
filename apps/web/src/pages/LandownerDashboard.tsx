@@ -140,7 +140,7 @@ function Dashboard() {
                 className="flex items-start sm:items-center justify-between gap-4 p-4 border border-gray-100 rounded-xl hover:border-indigo-200 hover:bg-indigo-50/30 transition"
               >
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4 text-indigo-600" />
                   </div>
                   <div className="min-w-0">
@@ -152,7 +152,7 @@ function Dashboard() {
                     <p className="text-xs text-gray-400 mt-0.5">{p.size} acres · ID #{p.id}</p>
                   </div>
                 </div>
-                <div className="text-right flex-shrink-0">
+                <div className="text-right shrink-0">
                   <span className={`inline-flex items-center text-xs px-2.5 py-1 rounded-full font-medium capitalize ${statusBadge(p.status)}`}>
                     {p.status}
                   </span>

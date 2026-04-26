@@ -188,7 +188,7 @@ export default function HomePage() {
                 { num: 3, icon: ShieldCheck, title: 'Blockchain Recording', desc: 'Approved records are permanently stored on Ethereum blockchain, creating an immutable audit trail.' },
               ].map((s) => (
                 <div key={s.num} className="flex gap-4 group">
-                  <div className="bg-[#006600] text-white w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-110 transition">
+                  <div className="bg-[#006600] text-white w-12 h-12 rounded-lg flex items-center justify-center shrink-0 shadow-md group-hover:scale-110 transition">
                     <s.icon className="w-6 h-6" />
                   </div>
                   <div>

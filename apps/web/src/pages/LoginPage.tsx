@@ -245,7 +245,7 @@ export default function LoginPage() {
                     className="flex-1 flex items-center gap-3 text-left min-w-0"
                   >
                     <div
-                      className={`w-8 h-8 rounded-lg ${acc.accent} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}
+                      className={`w-8 h-8 rounded-lg ${acc.accent} flex items-center justify-center text-white text-xs font-bold shrink-0`}
                     >
                       {acc.role[0]}
                     </div>

@@ -126,7 +126,7 @@ function Registry({
                   className="flex justify-between items-center p-4 bg-gray-50 rounded-xl flex-wrap gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 bg-yellow-100 text-yellow-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <div className="w-9 h-9 bg-yellow-100 text-yellow-700 rounded-xl flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -137,7 +137,7 @@ function Registry({
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-2 flex-shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     <button
                       onClick={() => handleApprove(p.id)}
                       disabled={loadingAction?.id === p.id}

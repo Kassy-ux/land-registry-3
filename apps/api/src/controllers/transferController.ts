@@ -1,6 +1,5 @@
 import { Request, Response } from 'express'
 import prisma from '../services/prismaService'
-import { ownershipContract } from '../services/blockchainService'
 
 export async function getPendingTransfers(req: Request, res: Response) {
   try {

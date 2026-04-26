@@ -9,13 +9,13 @@ dotenv.config()
 
 const app = express()
 
-const allowedOrigins = [
+const allowedOrigins: string[] = [
   'https://land-registry-v2.vercel.app',
-  process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL || '',
   'http://localhost:5000',
   'http://localhost:5001',
   'http://localhost:5173'
-].filter(Boolean)
+].filter(origin => origin !== '')
 
 app.use(helmet({ contentSecurityPolicy: false }))
 app.use(cors({ 

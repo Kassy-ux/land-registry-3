@@ -146,7 +146,7 @@ export default function VerifyPage() {
 
             {result.onChain ? (
               <div className="bg-green-50 border border-green-100 rounded-xl p-4 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                <ShieldCheck className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-green-800">Verified on blockchain</p>
                   <p className="text-xs text-green-700 mt-0.5">
@@ -156,7 +156,7 @@ export default function VerifyPage() {
               </div>
             ) : (
               <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-4 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-yellow-800">Not yet recorded on blockchain</p>
                   <p className="text-xs text-yellow-700 mt-0.5">
@@ -179,7 +179,7 @@ export default function VerifyPage() {
                         <p className="text-gray-400 mb-0.5">From</p>
                         <p className="font-mono text-gray-700 truncate">{t.from}</p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-gray-400 shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-gray-400 mb-0.5">To</p>
                         <p className="font-mono text-gray-700 truncate">{t.to}</p>
