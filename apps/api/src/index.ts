@@ -9,8 +9,21 @@ dotenv.config()
 
 const app = express()
 
+const allowedOrigins = [
+  'https://land-registry-v2.vercel.app',
+  process.env.FRONTEND_URL,
+  'http://localhost:5000',
+  'http://localhost:5001',
+  'http://localhost:5173'
+].filter(Boolean)
+
 app.use(helmet({ contentSecurityPolicy: false }))
-app.use(cors({ origin: [process.env.FRONTEND_URL || '*', 'http://localhost:5000', 'http://localhost:5001'] }))
+app.use(cors({ 
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}))
 app.use(express.json())
 
 import authRoutes from './routes/auth'
