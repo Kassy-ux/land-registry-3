@@ -42,17 +42,20 @@ export default function VerifyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="sticky top-0 z-30 backdrop-blur bg-white/80 border-b border-gray-100">
-        <div className="max-w-5xl mx-auto flex justify-between items-center px-4 sm:px-6 py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl p-2">
-              <Landmark className="w-5 h-5 text-white" />
+      <nav className="sticky top-0 z-30 bg-white border-b-4 border-[#BB0000] shadow-sm">
+        <div className="max-w-5xl mx-auto flex justify-between items-center px-4 sm:px-6 py-3.5">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="bg-[#BB0000] rounded-lg p-2">
+              <Landmark className="w-6 h-6 text-white" />
             </div>
-            <span className="font-bold text-gray-900">Land Registry</span>
+            <div className="flex flex-col">
+              <span className="font-bold text-gray-900 text-lg leading-tight">ArdhiLink</span>
+              <span className="text-[10px] text-gray-500 leading-tight">Land Registry Kenya</span>
+            </div>
           </Link>
           <Link
             to="/login"
-            className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 font-medium"
+            className="text-sm bg-[#BB0000] text-white px-5 py-2 rounded-lg hover:bg-[#990000] font-medium shadow-sm"
           >
             Sign In
           </Link>
@@ -66,16 +69,16 @@ export default function VerifyPage() {
         </Link>
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-indigo-50 rounded-2xl mb-4">
-            <ShieldCheck className="w-7 h-7 text-indigo-600" />
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-green-50 border-2 border-[#006600] rounded-xl mb-4">
+            <ShieldCheck className="w-7 h-7 text-[#006600]" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Verify Land Ownership</h1>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-600 text-sm">
             Public verification of land titles recorded on the Ethereum blockchain
           </p>
         </div>
 
-        <form onSubmit={handleVerify} className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 mb-6 shadow-sm">
+        <form onSubmit={handleVerify} className="bg-white border-2 border-gray-200 rounded-xl p-4 sm:p-6 mb-6 shadow-md">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <SearchIcon className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -83,27 +86,27 @@ export default function VerifyPage() {
                 placeholder="Enter title number (e.g. LR/2024/001)"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full border-2 border-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#006600] focus:border-[#006600]"
                 required
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bg-[#BB0000] text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-[#990000] disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <SearchIcon className="w-4 h-4" />}
               {loading ? 'Searching...' : 'Verify'}
             </button>
           </div>
-          <p className="text-xs text-gray-400 mt-3">
-            Try one of: <span className="font-mono text-gray-600">LR/2024/001</span>,{' '}
-            <span className="font-mono text-gray-600">LR/2024/002</span>
+          <p className="text-xs text-gray-500 mt-3">
+            Try one of: <span className="font-mono text-gray-700 font-semibold">LR/2024/001</span>,{' '}
+            <span className="font-mono text-gray-700 font-semibold">LR/2024/002</span>
           </p>
         </form>
 
         {result && (
-          <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="bg-white border-2 border-[#006600] rounded-xl p-6 sm:p-8 shadow-lg space-y-6">
             <div className="flex justify-between items-start gap-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-900 mb-1">{result.titleNumber}</h2>

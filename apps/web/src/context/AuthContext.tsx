@@ -42,18 +42,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const connectWallet = async () => {
-    if (!window.ethereum) throw new Error('MetaMask not found')
+    if (!window.ethereum) {
+      throw new Error('MetaMask not found. Please install MetaMask extension.')
+    }
+    
+    console.log('Connecting to MetaMask...')
     const provider = new ethers.BrowserProvider(window.ethereum)
-    await provider.send('eth_requestAccounts', [])
+    
+    // Request account access - this triggers MetaMask popup
+    const accounts = await provider.send('eth_requestAccounts', [])
+    console.log('MetaMask connected, accounts:', accounts)
+    
     const signer = await provider.getSigner()
     const address = await signer.getAddress()
+    console.log('Wallet address:', address)
+    
     setWalletAddress(address)
+    
     try {
+      console.log('Checking if wallet is registered...')
       const res = await axios.get(`${BASE_URL}/auth/wallet/${address}`)
+      console.log('Wallet found, logging in...')
       tokenRef.current = res.data.token
       setJwtToken(res.data.token)
       setUser(res.data.user)
-    } catch {
+    } catch (err: any) {
+      console.log('Wallet not registered, showing name modal...')
       setPendingAddress(address)
       setNeedsName(true)
     }

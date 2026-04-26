@@ -23,9 +23,9 @@ interface Props {
 }
 
 const accentMap = {
-  indigo: { bg: 'bg-indigo-600', active: 'bg-indigo-50 text-indigo-700' },
-  purple: { bg: 'bg-purple-600', active: 'bg-purple-50 text-purple-700' },
-  blue: { bg: 'bg-blue-600', active: 'bg-blue-50 text-blue-700' },
+  indigo: { bg: 'bg-[#BB0000]', active: 'bg-green-50 text-[#006600] border-l-4 border-[#BB0000]' },
+  purple: { bg: 'bg-[#BB0000]', active: 'bg-green-50 text-[#006600] border-l-4 border-[#BB0000]' },
+  blue: { bg: 'bg-[#BB0000]', active: 'bg-green-50 text-[#006600] border-l-4 border-[#BB0000]' },
 }
 
 export default function Sidebar({
@@ -34,8 +34,8 @@ export default function Sidebar({
   setCollapsed,
   mobileOpen,
   setMobileOpen,
-  brand = 'Land Registry',
-  subtitle = 'Blockchain',
+  brand = 'ArdhiLink',
+  subtitle = 'Land Registry Kenya',
   accent = 'indigo',
   footer,
 }: Props) {
@@ -43,14 +43,14 @@ export default function Sidebar({
 
   const content = (
     <>
-      <div className={`flex items-center gap-3 p-4 border-b border-gray-100 ${collapsed ? 'justify-center' : ''}`}>
-        <div className={`${a.bg} w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0`}>
+      <div className={`flex items-center gap-3 p-4 border-b-2 border-[#BB0000] ${collapsed ? 'justify-center' : ''}`}>
+        <div className={`${a.bg} w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md`}>
           <Landmark className="w-5 h-5 text-white" />
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="font-semibold text-gray-900 text-sm truncate">{brand}</p>
-            <p className="text-gray-400 text-xs truncate">{subtitle}</p>
+            <p className="font-bold text-gray-900 text-sm truncate">{brand}</p>
+            <p className="text-gray-500 text-[10px] truncate leading-tight">{subtitle}</p>
           </div>
         )}
         <button

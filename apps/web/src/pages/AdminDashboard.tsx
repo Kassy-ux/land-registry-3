@@ -19,6 +19,14 @@ import {
   Trash2,
   Database,
   Download,
+  Mail,
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  X,
+  UserPlus,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -181,6 +189,7 @@ function Users() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const headers = { Authorization: `Bearer ${jwtToken}` }
 
   const fetchUsers = () => {
@@ -192,7 +201,7 @@ function Users() {
   const handleRoleChange = async (id: number, role: string) => {
     try {
       await api.patch(`/admin/users/${id}/role`, { role }, { headers })
-      toast.success('Role updated')
+      toast.success('Role updated', { duration: 2500 })
       fetchUsers()
     } catch { toast.error('Failed to update role') }
   }
@@ -201,7 +210,7 @@ function Users() {
     if (!confirm(`Delete user ${name}?`)) return
     try {
       await api.delete(`/admin/users/${id}`, { headers })
-      toast.success('User deleted')
+      toast.success('User deleted', { duration: 2500 })
       fetchUsers()
     } catch { toast.error('Failed to delete user') }
   }
@@ -211,78 +220,221 @@ function Users() {
     try {
       setLoading(true)
       await api.post('/admin/officers', form, { headers })
-      toast.success('Officer created')
+      toast.success('✅ Officer created successfully!', { duration: 3000 })
       setShowForm(false)
       setForm({ name: '', email: '', password: '' })
       fetchUsers()
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed')
+      toast.error(err.response?.data?.error || 'Failed to create officer')
     } finally { setLoading(false) }
   }
 
+  const getPasswordStrength = (pwd: string) => {
+    if (!pwd) return { label: '', color: '', width: '0%' }
+    if (pwd.length < 6) return { label: 'Weak', color: 'bg-red-500', width: '33%' }
+    if (pwd.length < 10) return { label: 'Medium', color: 'bg-yellow-500', width: '66%' }
+    return { label: 'Strong', color: 'bg-[#006600]', width: '100%' }
+  }
+
+  const strength = getPasswordStrength(form.password)
+
   const roleColor = (role: string) => ({
-    admin: 'bg-purple-100 text-purple-700',
-    officer: 'bg-blue-100 text-blue-700',
-    landowner: 'bg-green-100 text-green-700',
+    admin: 'bg-[#BB0000] text-white',
+    officer: 'bg-[#006600] text-white',
+    landowner: 'bg-gray-700 text-white',
   } as Record<string, string>)[role] || 'bg-gray-100 text-gray-600'
 
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6 flex-wrap gap-3">
-        <p className="text-gray-500 text-sm">Manage all platform users and roles.</p>
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 mb-1">User Management</h2>
+          <p className="text-gray-500 text-sm">Manage all platform users and create new officers.</p>
+        </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-purple-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-purple-700 flex items-center gap-2"
+          className="bg-[#006600] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#005500] flex items-center gap-2 shadow-sm transition"
         >
           <Plus className="w-4 h-4" />
           Create Officer
         </button>
       </div>
 
+      {/* Beautiful Create Officer Modal/Form */}
       {showForm && (
-        <form onSubmit={handleCreateOfficer} className="bg-white border border-gray-200 rounded-2xl p-6 mb-6 space-y-4">
-          <h3 className="font-medium text-gray-900">New Officer Account</h3>
-          <input placeholder="Full Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" required />
-          <input placeholder="Email" type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" required />
-          <input placeholder="Password" type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" required />
-          <button type="submit" disabled={loading}
-            className="w-full bg-purple-600 text-white py-3 rounded-xl font-medium hover:bg-purple-700 disabled:opacity-50 flex items-center justify-center gap-2">
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {loading ? 'Creating...' : 'Create Officer'}
-          </button>
-        </form>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg animate-in fade-in duration-200">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-[#006600] to-[#005500] p-6 rounded-t-2xl relative overflow-hidden">
+              <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_20%,white,transparent_60%)]" />
+              <div className="relative flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+                    <UserPlus className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white">Create New Officer</h3>
+                    <p className="text-white/80 text-xs mt-0.5">Add a new officer to the system</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowForm(false)}
+                  className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleCreateOfficer} className="p-6 space-y-5">
+              {/* Full Name */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Full Name <span className="text-[#BB0000]">*</span>
+                </label>
+                <div className="relative">
+                  <User className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="e.g. John Kamau Mwangi"
+                    value={form.name}
+                    onChange={e => setForm({ ...form, name: e.target.value })}
+                    className="w-full border-2 border-gray-200 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#006600] focus:border-[#006600] transition"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Email Address <span className="text-[#BB0000]">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    placeholder="officer@land.ke"
+                    value={form.email}
+                    onChange={e => setForm({ ...form, email: e.target.value })}
+                    className="w-full border-2 border-gray-200 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#006600] focus:border-[#006600] transition"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Password <span className="text-[#BB0000]">*</span>
+                </label>
+                <div className="relative">
+                  <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Minimum 6 characters"
+                    value={form.password}
+                    onChange={e => setForm({ ...form, password: e.target.value })}
+                    className="w-full border-2 border-gray-200 rounded-xl pl-11 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#006600] focus:border-[#006600] transition"
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+                
+                {/* Password Strength Indicator */}
+                {form.password && (
+                  <div className="mt-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-gray-500">Password strength:</span>
+                      <span className={`text-xs font-semibold ${strength.color.replace('bg-', 'text-')}`}>
+                        {strength.label}
+                      </span>
+                    </div>
+                    <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full ${strength.color} transition-all duration-300 rounded-full`}
+                        style={{ width: strength.width }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Info Box */}
+              <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
+                <div className="flex gap-3">
+                  <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                  <div className="text-xs text-blue-800">
+                    <p className="font-semibold mb-1">Officer Account Privileges:</p>
+                    <ul className="list-disc list-inside space-y-0.5 text-blue-700">
+                      <li>Approve or reject land parcel registrations</li>
+                      <li>Manage transfer requests</li>
+                      <li>Upload and verify documents</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="flex-1 border-2 border-gray-200 text-gray-700 px-4 py-3 rounded-xl font-semibold hover:bg-gray-50 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-[#006600] text-white px-4 py-3 rounded-xl font-semibold hover:bg-[#005500] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-green-900/20 transition"
+                >
+                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {loading ? 'Creating...' : 'Create Officer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[640px]">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-gray-50 border-b-2 border-gray-200">
               <tr>
-                <th className="text-left px-4 py-3 text-gray-600 font-medium">Name</th>
-                <th className="text-left px-4 py-3 text-gray-600 font-medium">Email</th>
-                <th className="text-left px-4 py-3 text-gray-600 font-medium">Role</th>
-                <th className="text-left px-4 py-3 text-gray-600 font-medium">Joined</th>
-                <th className="text-left px-4 py-3 text-gray-600 font-medium">Actions</th>
+                <th className="text-left px-5 py-4 text-gray-700 font-semibold">Name</th>
+                <th className="text-left px-5 py-4 text-gray-700 font-semibold">Email</th>
+                <th className="text-left px-5 py-4 text-gray-700 font-semibold">Role</th>
+                <th className="text-left px-5 py-4 text-gray-700 font-semibold">Joined</th>
+                <th className="text-left px-5 py-4 text-gray-700 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {users.map(u => (
-                <tr key={u.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">{u.name}</td>
-                  <td className="px-4 py-3 text-gray-500">{u.email}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-1 rounded-full font-medium capitalize ${roleColor(u.role)}`}>{u.role}</span>
+                <tr key={u.id} className="hover:bg-gray-50 transition">
+                  <td className="px-5 py-4 font-medium text-gray-900">{u.name}</td>
+                  <td className="px-5 py-4 text-gray-600">{u.email}</td>
+                  <td className="px-5 py-4">
+                    <span className={`text-xs px-3 py-1.5 rounded-full font-semibold capitalize ${roleColor(u.role)}`}>
+                      {u.role}
+                    </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-400">{new Date(u.createdAt).toLocaleDateString()}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-4 text-gray-500">{new Date(u.createdAt).toLocaleDateString()}</td>
+                  <td className="px-5 py-4">
                     <div className="flex gap-2">
                       <select
                         value={u.role}
                         onChange={e => handleRoleChange(u.id, e.target.value)}
-                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none"
+                        className="text-xs border-2 border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#006600] font-medium"
                       >
                         <option value="landowner">landowner</option>
                         <option value="officer">officer</option>
@@ -290,9 +442,9 @@ function Users() {
                       </select>
                       <button
                         onClick={() => handleDelete(u.id, u.name)}
-                        className="text-xs text-red-500 hover:text-red-700 px-2 py-1 border border-red-200 rounded-lg flex items-center gap-1"
+                        className="text-[#BB0000] hover:bg-red-50 px-2.5 py-1.5 border-2 border-red-200 rounded-lg flex items-center gap-1 transition"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>

@@ -10,7 +10,7 @@ dotenv.config()
 const app = express()
 
 app.use(helmet({ contentSecurityPolicy: false }))
-app.use(cors({ origin: process.env.FRONTEND_URL || '*' }))
+app.use(cors({ origin: [process.env.FRONTEND_URL || '*', 'http://localhost:5000', 'http://localhost:5001'] }))
 app.use(express.json())
 
 import authRoutes from './routes/auth'
@@ -39,3 +39,4 @@ if (fs.existsSync(webDist)) {
 
 const PORT = Number(process.env.PORT) || 3001
 app.listen(PORT, () => console.log(`API running on port ${PORT}`))
+

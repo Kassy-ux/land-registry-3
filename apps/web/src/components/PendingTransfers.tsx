@@ -54,7 +54,8 @@ export default function PendingTransfers() {
         headers: { Authorization: `Bearer ${jwtToken}` }
       })
 
-      toast.success('Ownership transferred on-chain!', { id: toastId })
+      toast.dismiss(toastId)
+      toast.success('Ownership transferred!', { duration: 4000 })
       fetchTransfers()
     } catch (err: any) {
       if (toastId !== undefined) toast.dismiss(toastId)

@@ -32,7 +32,7 @@ export default function TopNav({ title, onMenuClick, rightSlot }: Props) {
   const initial = (user?.name || walletAddress || 'U').charAt(0).toUpperCase()
 
   return (
-    <header className="sticky top-0 z-30 h-14 bg-white/80 backdrop-blur border-b border-gray-200 flex items-center px-4 gap-3">
+    <header className="sticky top-0 z-30 h-14 bg-white backdrop-blur border-b-2 border-[#BB0000] flex items-center px-4 gap-3 shadow-sm">
       <button
         onClick={onMenuClick}
         className="md:hidden text-gray-600 hover:text-gray-900 p-1"
@@ -46,9 +46,9 @@ export default function TopNav({ title, onMenuClick, rightSlot }: Props) {
         <div className="relative" ref={ref}>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-gray-100 transition"
+            className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50 transition border border-gray-200"
           >
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white text-xs font-semibold flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full bg-[#006600] text-white text-xs font-semibold flex items-center justify-center">
               {initial}
             </div>
             <span className="text-sm font-medium text-gray-700 hidden sm:inline">{display}</span>

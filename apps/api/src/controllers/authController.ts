@@ -24,7 +24,10 @@ export async function login(req: Request, res: Response) {
 export async function registerWallet(req: Request, res: Response) {
   try {
     const { name, walletAddress } = req.body
-    const existing = await prisma.user.findUnique({ where: { email: walletAddress.toLowerCase() } })
+    const normalizedAddress = walletAddress.toLowerCase()
+    
+    // Check if wallet address already exists
+    const existing = await prisma.user.findUnique({ where: { walletAddress: normalizedAddress } })
     if (existing) {
       const token = jwt.sign(
         { userId: existing.id, role: existing.role },
@@ -34,11 +37,14 @@ export async function registerWallet(req: Request, res: Response) {
       res.json({ token, user: { id: existing.id, name: existing.name, email: existing.email, role: existing.role } })
       return
     }
+    
+    // Create new wallet user with generated email
     const user = await prisma.user.create({
       data: {
         name,
-        email: walletAddress.toLowerCase(),
-        password: await bcrypt.hash(walletAddress, 10),
+        email: `${normalizedAddress}@wallet.local`,
+        walletAddress: normalizedAddress,
+        password: await bcrypt.hash(normalizedAddress, 10),
         role: 'landowner'
       }
     })
@@ -55,8 +61,9 @@ export async function registerWallet(req: Request, res: Response) {
 
 export async function getWalletUser(req: Request, res: Response) {
   try {
+    const normalizedAddress = String(req.params.address).toLowerCase()
     const user = await prisma.user.findUnique({
-      where: { email: String(req.params.address).toLowerCase() }
+      where: { walletAddress: normalizedAddress }
     })
     if (!user) { res.status(404).json({ error: 'Not found' }); return }
     const token = jwt.sign(

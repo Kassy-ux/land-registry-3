@@ -20,13 +20,19 @@ export async function getPendingTransfers(req: Request, res: Response) {
 export async function initiateTransfer(req: Request, res: Response) {
   try {
     const { landId, buyerAddress } = req.body
+    const normalizedAddress = buyerAddress.toLowerCase()
+    
+    // Look up buyer by walletAddress field
     const buyer = await prisma.user.findUnique({
-      where: { email: buyerAddress.toLowerCase() }
+      where: { walletAddress: normalizedAddress }
     })
+    
     if (!buyer) {
       res.status(404).json({ error: 'Buyer wallet address not found in system. They must connect their wallet first.' })
       return
     }
+    
+    // Record transaction in database (blockchain tx already completed on frontend)
     const transaction = await prisma.transaction.create({
       data: {
         landId: Number(landId),
@@ -35,8 +41,7 @@ export async function initiateTransfer(req: Request, res: Response) {
         status: 'pending'
       }
     })
-    const tx = await ownershipContract.initiateTransfer(landId, buyerAddress)
-    await tx.wait()
+    
     res.status(201).json({ transaction, buyerName: buyer.name })
   } catch (err: any) {
     res.status(500).json({ error: err.message })

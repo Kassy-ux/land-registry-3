@@ -27,7 +27,7 @@ export default function RegisterLand() {
       }, {
         headers: { Authorization: `Bearer ${jwtToken}` }
       })
-      toast.success('Land parcel submitted for approval')
+      toast.success('Land parcel submitted for approval', { duration: 3500 })
       setForm({ titleNumber: '', location: '', size: '', registrationDate: new Date().toLocaleDateString('en-US') })
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Submission failed')

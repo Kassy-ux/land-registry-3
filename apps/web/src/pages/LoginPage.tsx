@@ -18,9 +18,9 @@ import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 
 const demoAccounts = [
-  { role: 'Admin', email: 'admin@land.ke', password: 'admin123', accent: 'from-purple-500 to-pink-500' },
-  { role: 'Officer', email: 'officer@land.ke', password: 'officer123', accent: 'from-blue-500 to-indigo-500' },
-  { role: 'Landowner', email: 'landowner@land.ke', password: 'landowner123', accent: 'from-emerald-500 to-teal-500' },
+  { role: 'Admin', email: 'admin@land.ke', password: 'admin123', accent: 'bg-[#BB0000]' },
+  { role: 'Officer', email: 'officer@land.ke', password: 'officer123', accent: 'bg-[#006600]' },
+  { role: 'Landowner', email: 'landowner@land.ke', password: 'landowner123', accent: 'bg-gray-900' },
 ]
 
 export default function LoginPage() {
@@ -36,10 +36,26 @@ export default function LoginPage() {
   const handleWallet = async () => {
     try {
       setWalletLoading(true)
+      
+      // Check if MetaMask is installed
+      if (!window.ethereum) {
+        toast.error('MetaMask not detected. Please install MetaMask browser extension first.')
+        window.open('https://metamask.io/download/', '_blank')
+        return
+      }
+      
       await connectWallet()
       if (!needsName) navigate('/landowner')
     } catch (err: any) {
-      toast.error(err.message || 'Failed to connect wallet')
+      console.error('Wallet connection error:', err)
+      if (err.message?.includes('User rejected')) {
+        toast.error('Connection cancelled')
+      } else if (err.message?.includes('MetaMask not found')) {
+        toast.error('Please install MetaMask browser extension')
+        window.open('https://metamask.io/download/', '_blank')
+      } else {
+        toast.error(err.message || 'Failed to connect wallet')
+      }
     } finally {
       setWalletLoading(false)
     }
@@ -51,7 +67,7 @@ export default function LoginPage() {
       setLoading(true)
       const res = await api.post('/auth/login', { email, password })
       login(res.data.token, res.data.user)
-      toast.success(`Welcome back, ${res.data.user.name}`)
+      toast.success(`Welcome back!`, { duration: 2500 })
       const role = res.data.user.role
       if (role === 'admin') navigate('/admin')
       else if (role === 'officer') navigate('/officer')
@@ -66,7 +82,7 @@ export default function LoginPage() {
   const useDemo = (acc: typeof demoAccounts[number]) => {
     setEmail(acc.email)
     setPassword(acc.password)
-    toast.info(`Filled in ${acc.role} credentials`)
+    toast.info(`Filled in ${acc.role} credentials`, { duration: 2000 })
   }
 
   const copy = (text: string) => {
@@ -78,14 +94,17 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Left side - illustration */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-12 flex-col justify-between relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-[#006600] p-12 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_20%,white,transparent_60%)]" />
         <div className="relative">
           <Link to="/" className="inline-flex items-center gap-2 text-white">
-            <div className="bg-white/20 backdrop-blur p-2 rounded-xl">
+            <div className="bg-white/20 backdrop-blur p-2 rounded-lg">
               <Landmark className="w-5 h-5" />
             </div>
-            <span className="font-bold">Land Registry</span>
+            <div className="flex flex-col">
+              <span className="font-bold">ArdhiLink</span>
+              <span className="text-xs opacity-80">Land Registry Kenya</span>
+            </div>
           </Link>
         </div>
         <div className="relative flex flex-col items-center text-white text-center">
@@ -94,20 +113,20 @@ export default function LoginPage() {
             alt="Sign in"
             className="w-full max-w-md mb-6 drop-shadow-2xl"
           />
-          <h2 className="text-3xl font-bold mb-3">Land titles, on-chain</h2>
-          <p className="text-indigo-100 text-sm max-w-sm">
-            Sign in to register, transfer or verify land parcels secured by Ethereum smart contracts.
+          <h2 className="text-3xl font-bold mb-3">Secure Land Ownership</h2>
+          <p className="text-white/90 text-sm max-w-sm">
+            Access your dashboard to register, transfer, or verify land parcels secured by blockchain technology.
           </p>
         </div>
         <div className="relative grid grid-cols-3 gap-3 text-white">
           {[
-            { label: 'Records', value: '5k+' },
-            { label: 'Transfers', value: '1.2k' },
+            { label: 'Records', value: '5,000+' },
+            { label: 'Transfers', value: '1,200' },
             { label: 'Officers', value: '24' },
           ].map((s) => (
-            <div key={s.label} className="bg-white/10 backdrop-blur rounded-xl p-3 text-center">
+            <div key={s.label} className="bg-white/10 backdrop-blur rounded-lg p-3 text-center border border-white/20">
               <p className="text-xl font-bold">{s.value}</p>
-              <p className="text-xs text-indigo-100">{s.label}</p>
+              <p className="text-xs text-white/80">{s.label}</p>
             </div>
           ))}
         </div>
@@ -124,11 +143,14 @@ export default function LoginPage() {
             Back to home
           </Link>
 
-          <div className="lg:hidden flex items-center gap-2 mb-6">
-            <div className="bg-gradient-to-br from-indigo-600 to-purple-600 p-2 rounded-xl">
+          <div className="lg:hidden flex items-center gap-3 mb-6">
+            <div className="bg-[#BB0000] p-2 rounded-lg">
               <Landmark className="w-5 h-5 text-white" />
             </div>
-            <span className="font-bold text-gray-900">Land Registry</span>
+            <div className="flex flex-col">
+              <span className="font-bold text-gray-900">ArdhiLink</span>
+              <span className="text-xs text-gray-500">Land Registry Kenya</span>
+            </div>
           </div>
 
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
@@ -140,7 +162,7 @@ export default function LoginPage() {
           <button
             onClick={handleWallet}
             disabled={walletLoading}
-            className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-medium hover:shadow-lg hover:shadow-indigo-200 transition disabled:opacity-60 flex items-center justify-center gap-2 mb-6"
+            className="w-full bg-[#006600] text-white py-3 rounded-lg font-medium hover:bg-[#005500] transition disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {walletLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -166,7 +188,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="w-full border-2 border-gray-200 rounded-lg pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#006600] focus:border-[#006600]"
                   required
                   autoComplete="email"
                 />
@@ -181,7 +203,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full border border-gray-200 rounded-xl pl-9 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="w-full border-2 border-gray-200 rounded-lg pl-9 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#006600] focus:border-[#006600]"
                   required
                   autoComplete="current-password"
                 />
@@ -198,7 +220,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gray-900 text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-[#BB0000] text-white py-3 rounded-lg font-medium hover:bg-[#990000] transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               Sign in
@@ -206,11 +228,11 @@ export default function LoginPage() {
           </form>
 
           {/* Demo credentials */}
-          <div className="mt-7 border border-dashed border-gray-200 rounded-2xl p-4 bg-white">
+          <div className="mt-7 border-2 border-[#006600] rounded-lg p-4 bg-green-50">
             <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck className="w-4 h-4 text-indigo-500" />
+              <ShieldCheck className="w-4 h-4 text-[#006600]" />
               <p className="text-xs font-semibold text-gray-700">Demo credentials</p>
-              <span className="ml-auto text-[10px] uppercase tracking-wider text-gray-400">click to fill</span>
+              <span className="ml-auto text-[10px] uppercase tracking-wider text-gray-500">click to fill</span>
             </div>
             <div className="space-y-2">
               {demoAccounts.map((acc) => (
@@ -223,7 +245,7 @@ export default function LoginPage() {
                     className="flex-1 flex items-center gap-3 text-left min-w-0"
                   >
                     <div
-                      className={`w-8 h-8 rounded-lg bg-gradient-to-br ${acc.accent} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}
+                      className={`w-8 h-8 rounded-lg ${acc.accent} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}
                     >
                       {acc.role[0]}
                     </div>

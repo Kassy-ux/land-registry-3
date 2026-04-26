@@ -14,7 +14,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Toaster position="top-right" richColors closeButton />
+        <Toaster position="top-right" richColors closeButton duration={3000} />
         <WalletNameModal />
         <Routes>
           <Route path="/" element={<HomePage />} />

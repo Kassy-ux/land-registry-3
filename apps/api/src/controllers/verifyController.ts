@@ -9,6 +9,17 @@ export async function verifyParcel(req: Request, res: Response) {
 
     const dbParcel = await prisma.landParcel.findFirst({
       where: isNumeric ? { id: Number(query) } : { titleNumber: query },
+      include: {
+        ownerships: {
+          include: {
+            user: {
+              select: { name: true, walletAddress: true }
+            }
+          },
+          orderBy: { ownershipDate: 'desc' },
+          take: 1
+        }
+      }
     })
 
     if (!dbParcel) {
@@ -36,12 +47,17 @@ export async function verifyParcel(req: Request, res: Response) {
       // Not on chain yet
     }
 
+    // Get current owner from database
+    const currentOwner = dbParcel.ownerships?.[0]
+    
     res.json({
       parcelId: dbParcel.id,
       titleNumber: dbParcel.titleNumber,
       location: dbParcel.location,
       size: dbParcel.size,
       status: dbParcel.status,
+      currentOwnerName: currentOwner?.user?.name || null,
+      currentOwnerWallet: currentOwner?.user?.walletAddress || null,
       onChain,
       documents
     })

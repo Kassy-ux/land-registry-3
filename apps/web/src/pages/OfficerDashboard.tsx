@@ -48,26 +48,41 @@ function Registry({
   refresh: () => void
 }) {
   const [registryTab, setRegistryTab] = useState<'pending' | 'history'>('pending')
+  const [loadingAction, setLoadingAction] = useState<{ id: number; action: 'approve' | 'reject' } | null>(null)
   const pending = parcels.filter(p => p.status === 'pending')
   const history = parcels.filter(p => p.status !== 'pending')
 
   const handleApprove = async (id: number) => {
+    let loadingToast: string | number | undefined
     try {
+      setLoadingAction({ id, action: 'approve' })
+      loadingToast = toast.loading('⏳ Approving parcel...')
       await api.patch(`/parcels/${id}/approve`)
-      toast.success('Parcel approved')
+      toast.dismiss(loadingToast)
+      toast.success('✅ Parcel approved!', { duration: 3000 })
       refresh()
     } catch (err: any) {
+      if (loadingToast) toast.dismiss(loadingToast)
       toast.error(err.response?.data?.error || 'Failed to approve')
+    } finally {
+      setLoadingAction(null)
     }
   }
 
   const handleReject = async (id: number) => {
+    let loadingToast: string | number | undefined
     try {
+      setLoadingAction({ id, action: 'reject' })
+      loadingToast = toast.loading('⏳ Rejecting parcel...')
       await api.patch(`/parcels/${id}/reject`)
-      toast.success('Parcel rejected')
+      toast.dismiss(loadingToast)
+      toast.success('✅ Parcel rejected', { duration: 3000 })
       refresh()
     } catch (err: any) {
+      if (loadingToast) toast.dismiss(loadingToast)
       toast.error(err.response?.data?.error || 'Failed to reject')
+    } finally {
+      setLoadingAction(null)
     }
   }
 
@@ -125,17 +140,37 @@ function Registry({
                   <div className="flex gap-2 flex-shrink-0">
                     <button
                       onClick={() => handleApprove(p.id)}
-                      className="bg-green-600 text-white px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-green-700 flex items-center gap-1.5"
+                      disabled={loadingAction?.id === p.id}
+                      className="bg-[#006600] text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#005500] disabled:opacity-50 disabled:cursor-wait flex items-center gap-1.5 transition"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Approve
+                      {loadingAction?.id === p.id && loadingAction?.action === 'approve' ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Approving...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Approve
+                        </>
+                      )}
                     </button>
                     <button
                       onClick={() => handleReject(p.id)}
-                      className="bg-red-100 text-red-600 px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-red-200 flex items-center gap-1.5"
+                      disabled={loadingAction?.id === p.id}
+                      className="bg-red-100 text-red-600 px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-red-200 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1.5 transition"
                     >
-                      <XCircle className="w-3.5 h-3.5" />
-                      Reject
+                      {loadingAction?.id === p.id && loadingAction?.action === 'reject' ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Rejecting...
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="w-3.5 h-3.5" />
+                          Reject
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>

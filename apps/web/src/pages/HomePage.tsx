@@ -11,159 +11,192 @@ import {
   FileText,
   Users,
   ChevronRight,
+  LayoutDashboard,
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const { jwtToken, user } = useAuth()
+
+  const getDashboardRoute = () => {
+    if (!user) return '/login'
+    if (user.role === 'admin') return '/admin'
+    if (user.role === 'officer') return '/officer'
+    return '/landowner'
+  }
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-30 backdrop-blur bg-white/80 border-b border-gray-100">
-        <div className="max-w-6xl mx-auto flex justify-between items-center px-4 sm:px-6 py-3">
-          <div className="flex items-center gap-2">
-            <div className="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl p-2">
-              <Landmark className="w-5 h-5 text-white" />
+      {/* Navbar - Kenyan Government Style */}
+      <nav className="sticky top-0 z-30 bg-white border-b-4 border-[#BB0000] shadow-sm">
+        <div className="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-6 py-3.5">
+          <div className="flex items-center gap-3">
+            <div className="bg-[#BB0000] rounded-lg p-2">
+              <Landmark className="w-6 h-6 text-white" />
             </div>
-            <span className="font-bold text-gray-900 text-base">Land Registry</span>
+            <div className="flex flex-col">
+              <span className="font-bold text-gray-900 text-lg leading-tight">ArdhiLink</span>
+              <span className="text-[10px] text-gray-500 leading-tight">Land Registry Kenya</span>
+            </div>
           </div>
           <div className="flex gap-2 items-center">
             <button
               onClick={() => navigate('/verify')}
-              className="hidden sm:flex items-center gap-1.5 text-sm text-gray-600 px-3 py-2 rounded-lg hover:bg-gray-100 font-medium"
+              className="hidden sm:flex items-center gap-1.5 text-sm text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 font-medium border border-gray-200"
             >
               <Search className="w-4 h-4" />
               Verify Land
             </button>
-            <button
-              onClick={() => navigate('/login')}
-              className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 font-medium"
-            >
-              Sign In
-            </button>
+            {jwtToken && user ? (
+              <button
+                onClick={() => navigate(getDashboardRoute())}
+                className="flex items-center gap-2 text-sm bg-[#006600] text-white px-4 py-2 rounded-lg hover:bg-[#005500] font-medium shadow-sm"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                Dashboard
+              </button>
+            ) : (
+              <button
+                onClick={() => navigate('/login')}
+                className="text-sm bg-[#BB0000] text-white px-5 py-2 rounded-lg hover:bg-[#990000] font-medium shadow-sm"
+              >
+                Sign In
+              </button>
+            )}
           </div>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-12 grid md:grid-cols-2 gap-12 items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 text-xs font-medium px-3 py-1.5 rounded-full mb-5">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Powered by Ethereum
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-5 leading-tight">
-            Blockchain Land
-            <br />
-            Registry for{' '}
-            <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              everyone
-            </span>
-          </h1>
-          <p className="text-base text-gray-500 mb-8 leading-relaxed max-w-md">
-            Secure, transparent and tamper-proof land titles. Eliminate fraud, ensure data integrity and
-            automate ownership transfers — all on a public blockchain.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={() => navigate('/login')}
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-indigo-200 transition flex items-center justify-center gap-2"
-            >
-              Get Started
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => navigate('/verify')}
-              className="border border-gray-200 text-gray-700 px-6 py-3 rounded-xl text-sm font-semibold hover:bg-gray-50 transition flex items-center justify-center gap-2"
-            >
-              <Search className="w-4 h-4" />
-              Verify a Title
-            </button>
-          </div>
-          <div className="mt-8 flex items-center gap-6 text-xs text-gray-400">
-            <div>
-              <p className="text-2xl font-bold text-gray-900">99.9%</p>
-              <p>Uptime</p>
+      {/* Hero - Kenyan Style */}
+      <section className="relative bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-16 grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 bg-green-50 border border-[#006600] text-[#006600] text-xs font-medium px-3 py-1.5 rounded-lg mb-5">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Powered by Blockchain Technology
             </div>
-            <div>
-              <p className="text-2xl font-bold text-gray-900">5k+</p>
-              <p>Titles</p>
+            <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-5 leading-tight">
+              Secure Your Land
+              <br />
+              <span className="text-[#006600]">
+                Hudumia Ardhi Yako
+              </span>
+            </h1>
+            <p className="text-base text-gray-600 mb-8 leading-relaxed max-w-md">
+              Transparent, tamper-proof land registration powered by blockchain. Eliminating fraud, ensuring integrity, and automating land transfers across Kenya.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              {jwtToken && user ? (
+                <button
+                  onClick={() => navigate(getDashboardRoute())}
+                  className="bg-[#BB0000] text-white px-7 py-3.5 rounded-lg text-sm font-semibold hover:bg-[#990000] transition flex items-center justify-center gap-2"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  Go to Dashboard
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate('/login')}
+                  className="bg-[#BB0000] text-white px-7 py-3.5 rounded-lg text-sm font-semibold hover:bg-[#990000] transition flex items-center justify-center gap-2"
+                >
+                  Get Started
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                onClick={() => navigate('/verify')}
+                className="border-2 border-[#006600] text-[#006600] px-6 py-3 rounded-lg text-sm font-semibold hover:bg-green-50 transition flex items-center justify-center gap-2"
+              >
+                <Search className="w-4 h-4" />
+                Verify Land Title
+              </button>
             </div>
-            <div>
-              <p className="text-2xl font-bold text-gray-900">100%</p>
-              <p>Auditable</p>
+            <div className="mt-10 grid grid-cols-3 gap-6 text-center">
+              <div className="border-l-2 border-[#BB0000] pl-3">
+                <p className="text-2xl font-bold text-gray-900">99.9%</p>
+                <p className="text-xs text-gray-500">Uptime</p>
+              </div>
+              <div className="border-l-2 border-[#006600] pl-3">
+                <p className="text-2xl font-bold text-gray-900">5,000+</p>
+                <p className="text-xs text-gray-500">Land Titles</p>
+              </div>
+              <div className="border-l-2 border-gray-900 pl-3">
+                <p className="text-2xl font-bold text-gray-900">100%</p>
+                <p className="text-xs text-gray-500">Secured</p>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100 via-purple-100 to-transparent rounded-3xl blur-2xl opacity-60" />
-          <img
-            src="/illustrations/blockchain.svg"
-            alt="Blockchain land registry"
-            className="relative w-full max-w-lg mx-auto"
-          />
+          <div className="relative hidden md:block">
+            <img
+              src="/illustrations/blockchain.svg"
+              alt="Blockchain land registry"
+              className="relative w-full max-w-lg mx-auto drop-shadow-xl"
+            />
+          </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="bg-gray-50 px-4 sm:px-6 py-16">
-        <div className="max-w-6xl mx-auto">
+      {/* Features - Kenyan Government Style */}
+      <section className="bg-white border-t-4 border-[#006600] px-4 sm:px-6 py-16">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">Why blockchain?</h2>
-            <p className="text-gray-500 max-w-xl mx-auto">
-              We rebuild trust in land administration with the properties of distributed ledgers.
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">Why ArdhiLink?</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Leveraging blockchain technology to rebuild trust and transparency in Kenya's land administration system.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Shield, title: 'Fraud Prevention', desc: 'Immutable records eliminate double-titling and unauthorized changes.', accent: 'bg-indigo-100 text-indigo-600' },
-              { icon: Database, title: 'Data Integrity', desc: 'Tamper-proof records ensure your land information is always accurate.', accent: 'bg-green-100 text-green-600' },
-              { icon: Eye, title: 'Transparency', desc: 'Complete visibility of land records and transaction history.', accent: 'bg-purple-100 text-purple-600' },
-              { icon: Zap, title: 'Smart Automation', desc: 'Automated transfers via smart contracts reduce bureaucracy.', accent: 'bg-orange-100 text-orange-600' },
+              { icon: Shield, title: 'Fraud Prevention', desc: 'Immutable blockchain records eliminate double-titling and unauthorized alterations.', accent: 'bg-red-50 text-[#BB0000] border-[#BB0000]' },
+              { icon: Database, title: 'Data Integrity', desc: 'Tamper-proof distributed ledger ensures your land information remains accurate forever.', accent: 'bg-green-50 text-[#006600] border-[#006600]' },
+              { icon: Eye, title: 'Full Transparency', desc: 'Complete public visibility of land records and complete transaction history.', accent: 'bg-gray-50 text-gray-900 border-gray-900' },
+              { icon: Zap, title: 'Smart Contracts', desc: 'Automated ownership transfers reduce bureaucracy and processing time.', accent: 'bg-red-50 text-[#BB0000] border-[#BB0000]' },
             ].map((f) => (
               <div
                 key={f.title}
-                className="bg-white rounded-2xl p-6 border border-gray-100 hover:shadow-md hover:-translate-y-0.5 transition"
+                className="bg-white rounded-lg p-6 border-2 border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
               >
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${f.accent}`}>
+                <div className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center mb-4 ${f.accent}`}>
                   <f.icon className="w-6 h-6" />
                 </div>
-                <h3 className="font-semibold text-gray-900 mb-1.5">{f.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{f.desc}</p>
+                <h3 className="font-bold text-gray-900 mb-2">{f.title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
+      {/* How it works - Kenyan Style */}
       <section className="px-4 sm:px-6 py-16 bg-white">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
           <div className="order-2 md:order-1">
             <img
               src="/illustrations/handshake.svg"
               alt="Trust and collaboration"
-              className="w-full max-w-md mx-auto"
+              className="w-full max-w-md mx-auto drop-shadow-lg"
             />
           </div>
           <div className="order-1 md:order-2">
-            <h2 className="text-3xl font-bold text-gray-900 mb-8">How it works</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-8">Jinsi Inavyofanya Kazi</h2>
+            <p className="text-gray-600 mb-8">Simple, secure, and transparent land registration process.</p>
             <div className="space-y-6">
               {[
-                { num: 1, icon: FileText, title: 'Register your land', desc: 'Submit registration with title deed details and supporting documents.' },
-                { num: 2, icon: Users, title: 'Officer verification', desc: 'Registry officers review and approve the authenticity of land records.' },
-                { num: 3, icon: ShieldCheck, title: 'Recorded on-chain', desc: 'Approved records are permanently stored on Ethereum, creating an immutable audit trail.' },
+                { num: 1, icon: FileText, title: 'Register Your Land', desc: 'Submit your land registration with title deed details and supporting documents to the system.' },
+                { num: 2, icon: Users, title: 'Officer Verification', desc: 'Trained registry officers review and verify the authenticity of all submitted land records.' },
+                { num: 3, icon: ShieldCheck, title: 'Blockchain Recording', desc: 'Approved records are permanently stored on Ethereum blockchain, creating an immutable audit trail.' },
               ].map((s) => (
-                <div key={s.num} className="flex gap-4">
-                  <div className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <s.icon className="w-5 h-5" />
+                <div key={s.num} className="flex gap-4 group">
+                  <div className="bg-[#006600] text-white w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-110 transition">
+                    <s.icon className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-1">
+                    <p className="text-xs font-bold text-[#BB0000] uppercase tracking-wider mb-1">
                       Step {s.num}
                     </p>
-                    <h3 className="font-semibold text-gray-900 mb-1">{s.title}</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">{s.desc}</p>
+                    <h3 className="font-bold text-gray-900 mb-1.5">{s.title}</h3>
+                    <p className="text-gray-600 text-sm leading-relaxed">{s.desc}</p>
                   </div>
                 </div>
               ))}
@@ -172,38 +205,68 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="px-4 sm:px-6 pb-16">
-        <div className="max-w-6xl mx-auto rounded-3xl px-8 py-14 text-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,white,transparent_60%)]" />
+      {/* CTA - Kenyan Government Style */}
+      <section className="px-4 sm:px-6 pb-20 pt-8">
+        <div className="max-w-7xl mx-auto rounded-xl px-8 py-16 text-center bg-[#006600] relative overflow-hidden shadow-2xl">
+          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,white,transparent_60%)]" />
           <div className="relative">
-            <h2 className="text-3xl font-bold text-white mb-3">Ready to secure your land records?</h2>
-            <p className="text-indigo-100 mb-8 text-sm max-w-md mx-auto">
-              Join the future of land administration with our blockchain-enabled registry system.
+            <div className="inline-block bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-lg text-white text-xs font-semibold mb-4">
+              🇰🇪 Government of Kenya Initiative
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              Secure Your Land Rights Today
+            </h2>
+            <p className="text-white/90 mb-8 text-base max-w-2xl mx-auto leading-relaxed">
+              Join thousands of Kenyans securing their land ownership with blockchain technology. 
+              Transparent, tamper-proof, and trusted by government.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={() => navigate('/login')}
-                className="bg-white text-indigo-700 px-7 py-3 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition shadow-lg flex items-center justify-center gap-2"
-              >
-                Access the platform
-                <ChevronRight className="w-4 h-4" />
-              </button>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              {jwtToken && user ? (
+                <button
+                  onClick={() => navigate(getDashboardRoute())}
+                  className="bg-white text-[#006600] px-8 py-3.5 rounded-lg text-sm font-bold hover:bg-gray-100 transition shadow-lg flex items-center justify-center gap-2"
+                >
+                  <LayoutDashboard className="w-5 h-5" />
+                  Open Dashboard
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate('/login')}
+                  className="bg-white text-[#006600] px-8 py-3.5 rounded-lg text-sm font-bold hover:bg-gray-100 transition shadow-lg flex items-center justify-center gap-2"
+                >
+                  Access Platform
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
               <button
                 onClick={() => navigate('/verify')}
-                className="border border-white/40 text-white px-7 py-3 rounded-xl text-sm font-semibold hover:bg-white/10 transition flex items-center justify-center gap-2"
+                className="border-2 border-white text-white px-8 py-3 rounded-lg text-sm font-bold hover:bg-white/10 transition flex items-center justify-center gap-2"
               >
-                <Search className="w-4 h-4" />
-                Verify ownership
+                <Search className="w-5 h-5" />
+                Verify Land Title
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="text-center py-8 text-gray-400 text-xs border-t border-gray-100 px-4">
-        © {new Date().getFullYear()} Blockchain Land Registry. Enhancing transparency, security and trust.
+      {/* Footer - Government Style */}
+      <footer className="bg-gray-900 text-white px-4 py-8 border-t-4 border-[#BB0000]">
+        <div className="max-w-7xl mx-auto text-center">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="bg-[#BB0000] rounded-lg p-2">
+              <Landmark className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-bold text-xl">ArdhiLink</span>
+          </div>
+          <p className="text-gray-400 text-sm mb-2">
+            © {new Date().getFullYear()} ArdhiLink - Blockchain Land Registry Kenya
+          </p>
+          <p className="text-gray-500 text-xs">
+            Enhancing transparency, security, and trust in land administration. <br />
+            Harambee - Working together for a better Kenya.
+          </p>
+        </div>
       </footer>
     </div>
   )

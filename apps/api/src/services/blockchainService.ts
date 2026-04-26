@@ -2,8 +2,6 @@ import { ethers } from 'ethers'
 import LandRegistryABI from '../abis/LandRegistry.json'
 import OwnershipABI from '../abis/Ownership.json'
 import VerificationABI from '../abis/Verification.json'
-import dotenv from 'dotenv'
-dotenv.config()
 
 const provider = new ethers.JsonRpcProvider(process.env.SEPOLIA_RPC_URL)
 const wallet = new ethers.Wallet(process.env.PRIVATE_KEY || '', provider)

@@ -17,7 +17,7 @@ export default function WalletNameModal() {
     try {
       setLoading(true)
       await completeWalletSetup(name)
-      toast.success(`Welcome, ${name}!`)
+      toast.success(`Welcome, ${name}!`, { duration: 3000 })
       navigate('/landowner')
     } catch {
       toast.error('Setup failed, please try again')
