@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
-import { History, ExternalLink, Filter, Users, Building2 } from 'lucide-react'
+import { History, ExternalLink, Users, Building2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 
 type Transfer = {
