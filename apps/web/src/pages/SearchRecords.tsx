@@ -89,20 +89,34 @@ export default function SearchRecords() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 text-sm border-t border-gray-100 pt-4">
-            <div>
-              <p className="text-gray-400 text-xs mb-1">Location</p>
-              <p className="font-medium text-gray-900">{result.location}</p>
-            </div>
-            <div>
-              <p className="text-gray-400 text-xs mb-1">Size</p>
-              <p className="font-medium text-gray-900">{result.size} acres</p>
-            </div>
-          </div>
+          {result.status === 'approved' ? (
+            <>
+              <div className="grid grid-cols-2 gap-4 text-sm border-t border-gray-100 pt-4">
+                <div>
+                  <p className="text-gray-400 text-xs mb-1">Location</p>
+                  <p className="font-medium text-gray-900">{result.location || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400 text-xs mb-1">Size</p>
+                  <p className="font-medium text-gray-900">{result.size ? `${result.size} acres` : 'N/A'}</p>
+                </div>
+                {result.createdAt && (
+                  <div className="col-span-2">
+                    <p className="text-gray-400 text-xs mb-1">Registration Date</p>
+                    <p className="font-medium text-gray-900">
+                      {new Date(result.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                    </p>
+                  </div>
+                )}
+              </div>
 
-          {/* Current Owner from Database */}
-          {result.currentOwnerName && (
-            <div className="border-t border-gray-100 pt-4">
+              {/* Current Owner from Database */}
+              {result.currentOwnerName && (
+                <div className="border-t border-gray-100 pt-4">
               <div className="flex items-center gap-2 mb-2">
                 <User className="w-4 h-4 text-[#006600]" />
                 <p className="text-sm font-semibold text-gray-700">Current Owner</p>
@@ -188,6 +202,21 @@ export default function SearchRecords() {
                     )}
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+            </>
+          ) : (
+            <div className="border-t border-gray-100 pt-4">
+              <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-5 text-center">
+                <AlertTriangle className="w-10 h-10 text-yellow-600 mx-auto mb-3" />
+                <h4 className="text-base font-semibold text-gray-900 mb-2">Not Approved</h4>
+                <p className="text-sm text-gray-600">
+                  This land parcel is currently <span className="font-semibold">{result.status}</span>.
+                </p>
+                <p className="text-xs text-gray-500 mt-2">
+                  Detailed information will be available once approved by land registry officers.
+                </p>
               </div>
             </div>
           )}

@@ -117,50 +117,69 @@ export default function VerifyPage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-gray-100 pt-5">
-              <div>
-                <p className="text-xs text-gray-400 mb-1">Location</p>
-                <p className="text-sm font-medium text-gray-900">{result.location}</p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-400 mb-1">Land Size</p>
-                <p className="text-sm font-medium text-gray-900">{result.size} acres</p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-400 mb-1">Registration Date</p>
-                <p className="text-sm font-medium text-gray-900">
-                  {new Date(result.createdAt).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </p>
-              </div>
-              {result.onChain?.currentOwner && (
-                <div>
-                  <p className="text-xs text-gray-400 mb-1">Current Owner</p>
-                  <p className="text-xs font-mono text-gray-700 break-all">{result.onChain.currentOwner}</p>
+            {result.status === 'approved' ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-gray-100 pt-5">
+                  <div>
+                    <p className="text-xs text-gray-400 mb-1">Location</p>
+                    <p className="text-sm font-medium text-gray-900">{result.location}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 mb-1">Land Size</p>
+                    <p className="text-sm font-medium text-gray-900">{result.size} acres</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 mb-1">Registration Date</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      {result.createdAt
+                        ? new Date(result.createdAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })
+                        : 'Not available'}
+                    </p>
+                  </div>
+                  {result.onChain?.currentOwner && (
+                    <div>
+                      <p className="text-xs text-gray-400 mb-1">Current Owner</p>
+                      <p className="text-xs font-mono text-gray-700 break-all">{result.onChain.currentOwner}</p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {result.onChain ? (
-              <div className="bg-green-50 border border-green-100 rounded-xl p-4 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-green-800">Verified on blockchain</p>
-                  <p className="text-xs text-green-700 mt-0.5">
-                    This parcel is permanently recorded on Ethereum and cannot be tampered with.
-                  </p>
-                </div>
-              </div>
+                {result.onChain ? (
+                  <div className="bg-green-50 border border-green-100 rounded-xl p-4 flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-green-800">Verified on blockchain</p>
+                      <p className="text-xs text-green-700 mt-0.5">
+                        This parcel is permanently recorded on Ethereum and cannot be tampered with.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-4 flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-yellow-800">Not yet recorded on blockchain</p>
+                      <p className="text-xs text-yellow-700 mt-0.5">
+                        This parcel is pending blockchain registration.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-4 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-yellow-800">Not yet recorded on blockchain</p>
-                  <p className="text-xs text-yellow-700 mt-0.5">
-                    This parcel is pending blockchain registration.
+              <div className="border-t border-gray-100 pt-5">
+                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
+                  <AlertTriangle className="w-12 h-12 text-yellow-600 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Not Approved</h3>
+                  <p className="text-sm text-gray-600 mb-1">
+                    This land parcel is currently <span className="font-semibold">{result.status}</span> and not available for public viewing.
+                  </p>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Detailed information will be available once the parcel is approved by land registry officers.
                   </p>
                 </div>
               </div>

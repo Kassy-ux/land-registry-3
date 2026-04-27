@@ -51,6 +51,7 @@ model Transaction {
   buyerId         Int
   transactionDate DateTime @default(now())
   status          String   @default("pending")
+  txHash          String?  // Blockchain transaction hash for audit trail
 
   land             LandParcel        @relation(fields: [landId], references: [id])
   seller           User              @relation("Seller", fields: [sellerId], references: [id])

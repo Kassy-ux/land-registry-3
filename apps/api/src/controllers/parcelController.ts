@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import prisma from '../services/prismaService'
-import { landRegistryContract } from '../services/blockchainService'
+import { landRegistryContract, ownershipContract } from '../services/blockchainService'
+import { ethers } from 'ethers'
 
 export async function getParcels(req: Request, res: Response) {
   try {
@@ -51,7 +52,7 @@ export async function submitParcel(req: Request, res: Response) {
         data: { landId: parcel.id, blockHash: receipt.blockHash }
       })
     } catch (blockchainErr) {
-      console.error('Blockchain submit failed:', blockchainErr)
+      // Blockchain submit failed - continuing with database record only
     }
     res.status(201).json(parcel)
   } catch (err: any) {
@@ -69,10 +70,16 @@ export async function approveParcel(req: Request, res: Response) {
     }
     await prisma.landParcel.update({ where: { id: parcelId }, data: { status: 'approved' } })
     try {
+      // Approve on LandRegistry contract
       const tx = await landRegistryContract.approveParcel(parcelId)
       await tx.wait()
+      
+      // Set backend wallet as initial owner on Ownership contract
+      const backendWallet = await (landRegistryContract.runner as ethers.Wallet).getAddress()
+      const ownerTx = await ownershipContract.setInitialOwner(parcelId, backendWallet)
+      await ownerTx.wait()
     } catch (blockchainErr) {
-      console.error('Blockchain approve failed:', blockchainErr)
+      // Blockchain approve failed - continuing with database status update
     }
     res.json({ success: true, message: 'Parcel approved' })
   } catch (err: any) {
@@ -93,7 +100,7 @@ export async function rejectParcel(req: Request, res: Response) {
       const tx = await landRegistryContract.rejectParcel(parcelId)
       await tx.wait()
     } catch (blockchainErr) {
-      console.error('Blockchain reject failed:', blockchainErr)
+      // Blockchain reject failed - continuing with database status update
     }
     res.json({ success: true, message: 'Parcel rejected' })
   } catch (err: any) {

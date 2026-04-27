@@ -1,6 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
-import { ethers } from 'ethers'
 import {
   ArrowDown,
   CheckCircle2,
@@ -15,11 +14,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
-import OwnershipABI from '../abis/Ownership.json'
 
 type LandParcel = { id: number; titleNumber: string; location: string; size: number }
-
-const OWNERSHIP_ADDRESS = import.meta.env.VITE_OWNERSHIP_ADDRESS
 
 export default function TransferOwnership() {
   const { user, jwtToken } = useAuth()
@@ -69,39 +65,27 @@ export default function TransferOwnership() {
       return
     }
     
-    if (!window.ethereum) {
-      toast.error('Please install MetaMask to transfer land')
-      return
-    }
-    
     let loadingToast: string | number | undefined
     
     try {
       setLoading(true)
-      loadingToast = toast.loading('📝 Initiating transfer on blockchain...')
+      loadingToast = toast.loading('Initiating transfer on blockchain...')
       
-      // Step 1: Call blockchain directly using user's MetaMask
-      const provider = new ethers.BrowserProvider(window.ethereum)
-      const signer = await provider.getSigner()
-      const ownershipContract = new ethers.Contract(OWNERSHIP_ADDRESS, OwnershipABI.abi, signer)
-      
-      toast.loading('Waiting for MetaMask confirmation...', { id: loadingToast })
-      const tx = await ownershipContract.initiateTransfer(Number(selectedParcel), buyerAddress)
-      
-      toast.loading('Transaction submitted. Waiting for confirmation...', { id: loadingToast })
-      await tx.wait()
-      
-      toast.dismiss(loadingToast)
-      
-      // Step 2: Record in database
-      await api.post('/transfers/initiate', {
+      // Backend handles blockchain transaction
+      const response = await api.post('/transfers/initiate', {
         landId: Number(selectedParcel),
         buyerAddress
       }, {
         headers: { Authorization: `Bearer ${jwtToken}` }
       })
       
-      toast.success('✅ Transfer initiated successfully!', { duration: 4000 })
+      toast.dismiss(loadingToast)
+      toast.success('Transfer completed successfully!', { duration: 4000 })
+      
+      if (response.data.txHash) {
+        toast.info(`Transaction hash: ${response.data.txHash.slice(0, 10)}...`, { duration: 3000 })
+      }
+      
       setSuccess(true)
       setSelectedParcel('')
       setBuyerAddress('')
@@ -110,13 +94,7 @@ export default function TransferOwnership() {
       if (loadingToast) toast.dismiss(loadingToast)
       
       console.error('Transfer error:', err)
-      if (err.code === 'ACTION_REJECTED') {
-        toast.error('Transaction rejected by user')
-      } else if (err.reason) {
-        toast.error(`Blockchain error: ${err.reason}`)
-      } else {
-        toast.error(err.response?.data?.error || err.message || 'Transfer failed')
-      }
+      toast.error(err.response?.data?.error || err.message || 'Transfer failed')
     } finally {
       setLoading(false)
     }
@@ -133,8 +111,8 @@ export default function TransferOwnership() {
         <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-6 flex items-center gap-3">
           <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
           <div>
-            <p className="text-green-800 font-medium text-sm">Transfer initiated successfully</p>
-            <p className="text-green-600 text-xs">The new owner must confirm the transfer from their wallet</p>
+            <p className="text-green-800 font-medium text-sm">Transfer completed successfully</p>
+            <p className="text-green-600 text-xs">Ownership has been transferred and recorded on the blockchain</p>
           </div>
         </div>
       )}

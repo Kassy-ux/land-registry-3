@@ -27,6 +27,7 @@ import {
   AlertCircle,
   X,
   UserPlus,
+  History,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -44,6 +45,7 @@ import {
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 import DashboardLayout from '../components/DashboardLayout'
+import TransferHistory from './TransferHistory'
 
 type Stats = {
   totalUsers: number
@@ -220,7 +222,7 @@ function Users() {
     try {
       setLoading(true)
       await api.post('/admin/officers', form, { headers })
-      toast.success('✅ Officer created successfully!', { duration: 3000 })
+      toast.success('Officer created successfully!', { duration: 3000 })
       setShowForm(false)
       setForm({ name: '', email: '', password: '' })
       fetchUsers()
@@ -739,6 +741,7 @@ const titleByPath: Record<string, string> = {
   '/admin/parcels': 'Parcels',
   '/admin/transactions': 'Transactions',
   '/admin/blockchain': 'Blockchain',
+  '/admin/history': 'Transfer History',
   '/admin/settings': 'Settings',
 }
 
@@ -749,6 +752,7 @@ export default function AdminDashboard() {
     { path: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
     { path: '/admin/users', label: 'Users', icon: UsersIcon },
     { path: '/admin/parcels', label: 'Parcels', icon: FileText },
+    { path: '/admin/history', label: 'Transfer History', icon: History },
     { path: '/admin/transactions', label: 'Transactions', icon: ArrowRightLeft },
     { path: '/admin/blockchain', label: 'Blockchain', icon: Link2 },
     { path: '/admin/settings', label: 'Settings', icon: SettingsIcon },
@@ -765,6 +769,7 @@ export default function AdminDashboard() {
       <Routes>
         <Route index element={<Overview />} />
         <Route path="users" element={<Users />} />
+        <Route path="history" element={<TransferHistory />} />
         <Route path="parcels" element={<Parcels />} />
         <Route path="transactions" element={<Transactions />} />
         <Route path="blockchain" element={<Blockchain />} />

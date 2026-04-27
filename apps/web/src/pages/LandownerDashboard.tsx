@@ -12,6 +12,7 @@ import {
   FileText,
   MapPin,
   Wallet,
+  History,
 } from 'lucide-react'
 import api from '../services/api'
 import DashboardLayout from '../components/DashboardLayout'
@@ -19,6 +20,7 @@ import RegisterLand from './RegisterLand'
 import PendingTransfers from '../components/PendingTransfers'
 import TransferOwnership from './TransferOwnership'
 import SearchRecords from './SearchRecords'
+import TransferHistory from './TransferHistory'
 import { useAuth } from '../context/AuthContext'
 
 type LandParcel = {
@@ -34,6 +36,7 @@ const items = [
   { path: '/landowner', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { path: '/landowner/register', label: 'Register Land', icon: PlusCircle },
   { path: '/landowner/transfer', label: 'Transfer Ownership', icon: ArrowRightLeft },
+  { path: '/landowner/history', label: 'Transfer History', icon: History },
   { path: '/landowner/search', label: 'Search Records', icon: SearchIcon },
 ]
 
@@ -41,6 +44,7 @@ const titleByPath: Record<string, string> = {
   '/landowner': 'My Dashboard',
   '/landowner/register': 'Register Land',
   '/landowner/transfer': 'Transfer Ownership',
+  '/landowner/history': 'Transfer History',
   '/landowner/search': 'Search Records',
 }
 
@@ -185,6 +189,7 @@ export default function LandownerDashboard() {
         <Route index element={<Dashboard />} />
         <Route path="register" element={<RegisterLand />} />
         <Route path="transfer" element={<TransferOwnership />} />
+        <Route path="history" element={<TransferHistory />} />
         <Route path="search" element={<SearchRecords />} />
       </Routes>
     </DashboardLayout>

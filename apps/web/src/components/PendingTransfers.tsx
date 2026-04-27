@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
-import { ethers } from 'ethers'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 import { toast } from 'sonner'
 import { ArrowRightLeft, Loader2, Inbox } from 'lucide-react'
-import OwnershipABI from '../abis/Ownership.json'
 
 type PendingTransfer = {
   id: number
@@ -31,23 +29,10 @@ export default function PendingTransfers() {
     let toastId: string | number | undefined
     try {
       setLoading(transfer.id)
-      if (!window.ethereum) throw new Error('MetaMask not found')
-
-      const provider = new ethers.BrowserProvider(window.ethereum)
-      const signer = await provider.getSigner()
-
-      const contract = new ethers.Contract(
-        import.meta.env.VITE_OWNERSHIP_ADDRESS,
-        OwnershipABI.abi,
-        signer
-      )
-
-      toastId = toast.loading('Confirm in MetaMask...')
-      const tx = await contract.confirmTransfer(transfer.landId)
-      toast.loading('Waiting for blockchain confirmation...', { id: toastId })
-      await tx.wait()
-
-      await api.post('/transfers/confirm', {
+      toastId = toast.loading('Processing transfer confirmation...')
+      
+      // Backend handles blockchain transaction
+      const response = await api.post('/transfers/confirm', {
         landId: transfer.landId,
         transactionId: transfer.id
       }, {
@@ -55,16 +40,29 @@ export default function PendingTransfers() {
       })
 
       toast.dismiss(toastId)
-      toast.success('Ownership transferred!', { duration: 4000 })
+      
+      if (response.data.alreadyCompleted) {
+        toast.success('Transfer already completed!', { duration: 4000 })
+      } else if (response.data.deprecated) {
+        toast.info('Transfers are now automatic - no confirmation needed!', { duration: 4000 })
+      } else {
+        toast.success('Ownership transferred!', { duration: 4000 })
+      }
+      
+      if (response.data.txHash) {
+        toast.info(`Transaction hash: ${response.data.txHash.slice(0, 10)}...`, { duration: 3000 })
+      }
+      
       fetchTransfers()
     } catch (err: any) {
       if (toastId !== undefined) toast.dismiss(toastId)
-      toast.error(err.reason || err.message || 'Confirmation failed')
+      toast.error(err.response?.data?.error || err.message || 'Confirmation failed')
     } finally {
       setLoading(null)
     }
   }
 
+  // Don't show pending transfers section - transfers complete automatically now
   if (transfers.length === 0) return null
 
   return (

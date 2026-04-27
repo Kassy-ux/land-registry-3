@@ -51,5 +51,7 @@ if (fs.existsSync(webDist)) {
 }
 
 const PORT = Number(process.env.PORT) || 3001
-app.listen(PORT, () => console.log(`API running on port ${PORT}`))
+app.listen(PORT, () => {
+  // API server started
+})
 

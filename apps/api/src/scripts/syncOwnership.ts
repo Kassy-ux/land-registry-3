@@ -13,7 +13,7 @@ const prisma = new PrismaClient({ adapter })
 
 async function syncOwnership() {
   try {
-    console.log('🔄 Syncing database ownership to blockchain...\n')
+    console.log('Syncing database ownership to blockchain...\n')
 
     // Setup blockchain connection
     const provider = new ethers.JsonRpcProvider(process.env.SEPOLIA_RPC_URL)
@@ -39,7 +39,7 @@ async function syncOwnership() {
       const ownerWallet = ownership.user.walletAddress
 
       if (!ownerWallet) {
-        console.log(`⚠️  Skipping Land ID ${landId}: Owner has no wallet address`)
+        console.log(`Skipping Land ID ${landId}: Owner has no wallet address`)
         continue
       }
 
@@ -47,31 +47,31 @@ async function syncOwnership() {
       const currentOwnerOnChain = await ownershipContract.currentOwner(landId)
       
       if (currentOwnerOnChain === ethers.ZeroAddress) {
-        console.log(`📝 Land ID ${landId} (${ownership.land.titleNumber}):`)
+        console.log(`Land ID ${landId} (${ownership.land.titleNumber}):`)
         console.log(`   Database owner: ${ownership.user.name} (${ownerWallet})`)
         console.log(`   Blockchain owner: Not set (0x000...)`)
-        console.log(`   ➡️  Setting initial owner on blockchain...`)
+        console.log(`   Setting initial owner on blockchain...`)
 
         try {
           const tx = await ownershipContract.setInitialOwner(landId, ownerWallet)
-          console.log(`   ⏳ Transaction sent: ${tx.hash}`)
+          console.log(`   Transaction sent: ${tx.hash}`)
           await tx.wait()
-          console.log(`   ✅ Successfully set owner on blockchain!\n`)
+          console.log(`   Successfully set owner on blockchain!\n`)
         } catch (err: any) {
-          console.error(`   ❌ Failed: ${err.message}\n`)
+          console.error(`   Failed: ${err.message}\n`)
         }
       } else if (currentOwnerOnChain.toLowerCase() === ownerWallet.toLowerCase()) {
-        console.log(`✅ Land ID ${landId}: Already synced (${ownerWallet})`)
+        console.log(`Land ID ${landId}: Already synced (${ownerWallet})`)
       } else {
-        console.log(`⚠️  Land ID ${landId}: Mismatch!`)
+        console.log(`Land ID ${landId}: Mismatch!`)
         console.log(`   Database: ${ownerWallet}`)
         console.log(`   Blockchain: ${currentOwnerOnChain}`)
       }
     }
 
-    console.log('\n✅ Sync complete!')
+    console.log('\nSync complete!')
   } catch (error) {
-    console.error('❌ Sync failed:', error)
+    console.error('Sync failed:', error)
   } finally {
     await prisma.$disconnect()
   }

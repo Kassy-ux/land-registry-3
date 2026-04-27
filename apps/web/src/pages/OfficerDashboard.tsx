@@ -3,22 +3,23 @@ import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ClipboardList,
-  ArrowRightLeft,
   Search as SearchIcon,
   CheckCircle2,
   XCircle,
   Inbox,
   Loader2,
+  MapPin,
+  FileText,
+  History,
+  BarChart3,
+  Building2,
+  Clock,
   ShieldCheck,
   AlertTriangle,
-  ArrowRight,
-  Plus,
-  MapPin,
-  Wallet,
-  FileText,
 } from 'lucide-react'
 import api from '../services/api'
 import DashboardLayout from '../components/DashboardLayout'
+import TransferHistory from './TransferHistory'
 
 type Parcel = { id: number; titleNumber: string; location: string; size: number; status: string }
 
@@ -56,10 +57,10 @@ function Registry({
     let loadingToast: string | number | undefined
     try {
       setLoadingAction({ id, action: 'approve' })
-      loadingToast = toast.loading('⏳ Approving parcel...')
+      loadingToast = toast.loading('Approving parcel...')
       await api.patch(`/parcels/${id}/approve`)
       toast.dismiss(loadingToast)
-      toast.success('✅ Parcel approved!', { duration: 3000 })
+      toast.success('Parcel approved!', { duration: 3000 })
       refresh()
     } catch (err: any) {
       if (loadingToast) toast.dismiss(loadingToast)
@@ -73,10 +74,10 @@ function Registry({
     let loadingToast: string | number | undefined
     try {
       setLoadingAction({ id, action: 'reject' })
-      loadingToast = toast.loading('⏳ Rejecting parcel...')
+      loadingToast = toast.loading('Rejecting parcel...')
       await api.patch(`/parcels/${id}/reject`)
       toast.dismiss(loadingToast)
-      toast.success('✅ Parcel rejected', { duration: 3000 })
+      toast.success('Parcel rejected', { duration: 3000 })
       refresh()
     } catch (err: any) {
       if (loadingToast) toast.dismiss(loadingToast)
@@ -205,126 +206,153 @@ function Registry({
   )
 }
 
-function Transfers({ approved }: { approved: Parcel[] }) {
-  const [transferTab, setTransferTab] = useState<'all' | 'new'>('all')
-  const [newTransfer, setNewTransfer] = useState({ titleId: '', newOwnerAddress: '' })
-  const [transferLoading, setTransferLoading] = useState(false)
+function Statistics({ parcels }: { parcels: Parcel[] }) {
+  const [transfers, setTransfers] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const handleTransfer = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      setTransferLoading(true)
-      await api.post('/transfers', {
-        landId: Number(newTransfer.titleId),
-        newOwnerAddress: newTransfer.newOwnerAddress,
-      })
-      toast.success('Transfer initiated successfully')
-      setNewTransfer({ titleId: '', newOwnerAddress: '' })
-      setTransferTab('all')
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to initiate transfer')
-    } finally {
-      setTransferLoading(false)
+  useEffect(() => {
+    const fetchTransfers = async () => {
+      try {
+        const res = await api.get('/transfers/history')
+        console.log('Transfers API Response:', res.data)
+        const transfersData = Array.isArray(res.data) ? res.data : []
+        console.log('Transfers set to state:', transfersData)
+        setTransfers(transfersData)
+      } catch (err) {
+        console.error('Failed to fetch transfers:', err)
+        setTransfers([])
+      } finally {
+        setLoading(false)
+      }
     }
-  }
+    fetchTransfers()
+  }, [])
+
+  const approved = parcels.filter(p => p.status === 'approved')
+  const pending = parcels.filter(p => p.status === 'pending')
+  const rejected = parcels.filter(p => p.status === 'rejected')
+  const totalLands = parcels.length
+  const recentTransfers = Array.isArray(transfers) ? transfers.slice(0, 5) : []
 
   return (
-    <div className="p-6 max-w-5xl">
-      <div className="flex justify-between items-center mb-6 flex-wrap gap-3">
-        <p className="text-gray-500 text-sm">Manage and initiate land ownership transfers.</p>
-        <button
-          onClick={() => setTransferTab('new')}
-          className="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-green-700 flex items-center gap-2"
-        >
-          <Plus className="w-4 h-4" />
-          New Transfer
-        </button>
+    <div className="p-6 max-w-7xl mx-auto">
+      {/* Minimalistic Header */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-900 mb-1">System Overview</h2>
+        <p className="text-sm text-gray-500">Key metrics and recent activity</p>
       </div>
 
-      <div className="flex border border-gray-200 rounded-xl p-1 bg-white mb-6 w-fit">
-        {(['all', 'new'] as const).map(t => (
-          <button
-            key={t}
-            onClick={() => setTransferTab(t)}
-            className={`px-5 py-2 rounded-lg text-sm font-medium transition ${
-              transferTab === t ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            {t === 'new' ? 'New Transfer' : 'All Transfers'}
-          </button>
-        ))}
+      {/* Clean Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="bg-white border border-gray-200 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <Building2 className="w-8 h-8 text-blue-600" />
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{totalLands}</p>
+          <p className="text-sm text-gray-500">Total Parcels</p>
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <CheckCircle2 className="w-8 h-8 text-green-600" />
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{approved.length}</p>
+          <p className="text-sm text-gray-500">Approved</p>
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <Clock className="w-8 h-8 text-yellow-600" />
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{pending.length}</p>
+          <p className="text-sm text-gray-500">Pending Review</p>
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <History className="w-8 h-8 text-purple-600" />
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{transfers.length}</p>
+          <p className="text-sm text-gray-500">Transfers</p>
+        </div>
       </div>
 
-      {transferTab === 'all' && (
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <EmptyState Icon={ArrowRightLeft} title="No transfers yet" desc="Initiated transfers will appear here." />
+      {/* Registration Breakdown - Simple */}
+      <div className="bg-white border border-gray-200 rounded-xl p-6 mb-8">
+        <h3 className="font-semibold text-gray-900 mb-6">Registration Status</h3>
+        <div className="space-y-4">
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-600">Approved</span>
+              <span className="font-medium text-gray-900">{approved.length} of {totalLands}</span>
+            </div>
+            <div className="w-full bg-gray-100 rounded-full h-2.5">
+              <div 
+                className="bg-green-600 h-2.5 rounded-full transition-all duration-300" 
+                style={{ width: `${totalLands > 0 ? (approved.length / totalLands) * 100 : 0}%` }}
+              />
+            </div>
+          </div>
+          
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-600">Pending</span>
+              <span className="font-medium text-gray-900">{pending.length} of {totalLands}</span>
+            </div>
+            <div className="w-full bg-gray-100 rounded-full h-2.5">
+              <div 
+                className="bg-yellow-500 h-2.5 rounded-full transition-all duration-300" 
+                style={{ width: `${totalLands > 0 ? (pending.length / totalLands) * 100 : 0}%` }}
+              />
+            </div>
+          </div>
+          
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-600">Rejected</span>
+              <span className="font-medium text-gray-900">{rejected.length} of {totalLands}</span>
+            </div>
+            <div className="w-full bg-gray-100 rounded-full h-2.5">
+              <div 
+                className="bg-red-500 h-2.5 rounded-full transition-all duration-300" 
+                style={{ width: `${totalLands > 0 ? (rejected.length / totalLands) * 100 : 0}%` }}
+              />
+            </div>
+          </div>
         </div>
-      )}
+      </div>
 
-      {transferTab === 'new' && (
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <h2 className="font-semibold text-gray-900 mb-1">Transfer Land Ownership</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Execute a secure blockchain-based ownership transfer on behalf of a user.
-          </p>
-          <form onSubmit={handleTransfer} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Select Title Deed *</label>
-              <div className="relative">
-                <FileText className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <select
-                  value={newTransfer.titleId}
-                  onChange={e => setNewTransfer({ ...newTransfer, titleId: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none bg-white"
-                  required
-                >
-                  <option value="">-- Select a title deed --</option>
-                  {approved.map(p => (
-                    <option key={p.id} value={p.id}>{p.titleNumber} — {p.location}</option>
-                  ))}
-                </select>
+      {/* Recent Transfers - Clean List */}
+      <div className="bg-white border border-gray-200 rounded-xl p-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Recent Transfer Activity</h3>
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+          </div>
+        ) : recentTransfers.length === 0 ? (
+          <div className="text-center py-12">
+            <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+            <p className="text-sm font-medium text-gray-500">No transfers yet</p>
+            <p className="text-xs text-gray-400 mt-1">Transfer activity will appear here</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {recentTransfers.map((t: any) => (
+              <div key={t.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900">{t.land?.titleNumber || 'N/A'}</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {t.seller?.name || 'Unknown'} → {t.buyer?.name || 'Unknown'}
+                  </p>
+                </div>
+                <span className="text-xs px-3 py-1 rounded-full bg-green-100 text-green-700 font-medium">
+                  Completed
+                </span>
               </div>
-            </div>
-            <div className="flex justify-center">
-              <ArrowRight className="w-5 h-5 text-blue-500" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">New Owner Wallet Address *</label>
-              <div className="relative">
-                <Wallet className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  placeholder="0x..."
-                  value={newTransfer.newOwnerAddress}
-                  onChange={e => setNewTransfer({ ...newTransfer, newOwnerAddress: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
-                  required
-                />
-              </div>
-              <p className="text-xs text-gray-400 mt-1">Wallet address of the new land owner</p>
-            </div>
-            <div className="bg-blue-50 rounded-xl p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <ShieldCheck className="w-4 h-4 text-blue-600" />
-                <p className="text-sm font-semibold text-blue-700">Smart Contract Transfer Process</p>
-              </div>
-              <ul className="text-xs text-blue-600 space-y-1">
-                <li>• Verify current ownership on blockchain</li>
-                <li>• Create new block with transfer record</li>
-                <li>• Update ownership immutably</li>
-                <li>• Generate transaction hash for audit trail</li>
-              </ul>
-            </div>
-            <button
-              type="submit"
-              disabled={transferLoading}
-              className="w-full bg-blue-600 text-white py-3 rounded-xl text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 transition flex items-center justify-center gap-2"
-            >
-              {transferLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {transferLoading ? 'Processing...' : 'Execute Transfer on Blockchain'}
-            </button>
-          </form>
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -382,8 +410,20 @@ function Verify() {
             </span>
           </div>
           <div className="space-y-2 text-sm border-t border-gray-100 pt-4">
-            <div className="flex justify-between"><span className="text-gray-500">Location</span><span className="font-medium">{searchResult.location}</span></div>
-            <div className="flex justify-between"><span className="text-gray-500">Size</span><span className="font-medium">{searchResult.size} acres</span></div>
+            <div className="flex justify-between"><span className="text-gray-500">Location</span><span className="font-medium">{searchResult.location || 'N/A'}</span></div>
+            <div className="flex justify-between"><span className="text-gray-500">Size</span><span className="font-medium">{searchResult.size ? `${searchResult.size} acres` : 'N/A'}</span></div>
+            {searchResult.createdAt && (
+              <div className="flex justify-between">
+                <span className="text-gray-500">Registration Date</span>
+                <span className="font-medium">
+                  {new Date(searchResult.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </span>
+              </div>
+            )}
             {searchResult.onChain ? (
               <>
                 <div className="flex justify-between">
@@ -410,7 +450,8 @@ function Verify() {
 
 const titleByPath: Record<string, string> = {
   '/officer': 'Registry Administration',
-  '/officer/transfers': 'Land Transfers',
+  '/officer/statistics': 'System Statistics',
+  '/officer/history': 'Transfer History',
   '/officer/verify': 'Verify Title',
 }
 
@@ -426,11 +467,11 @@ export default function OfficerDashboard() {
   useEffect(() => { fetchParcels() }, [])
 
   const pending = parcels.filter(p => p.status === 'pending')
-  const approved = parcels.filter(p => p.status === 'approved')
 
   const items = [
     { path: '/officer', label: 'Registry', icon: ClipboardList, end: true, badge: pending.length },
-    { path: '/officer/transfers', label: 'Transfers', icon: ArrowRightLeft },
+    { path: '/officer/statistics', label: 'Statistics', icon: BarChart3 },
+    { path: '/officer/history', label: 'Transfer History', icon: History },
     { path: '/officer/verify', label: 'Verify Title', icon: SearchIcon },
   ]
 
@@ -447,7 +488,8 @@ export default function OfficerDashboard() {
     >
       <Routes>
         <Route index element={<Registry parcels={parcels} refresh={fetchParcels} />} />
-        <Route path="transfers" element={<Transfers approved={approved} />} />
+        <Route path="statistics" element={<Statistics parcels={parcels} />} />
+        <Route path="history" element={<TransferHistory />} />
         <Route path="verify" element={<Verify />} />
       </Routes>
     </DashboardLayout>

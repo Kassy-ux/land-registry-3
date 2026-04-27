@@ -10,12 +10,17 @@ contract Ownership {
     bool confirmed;
   }
 
+  address public operator; // Backend wallet that can confirm transfers on behalf of users
   mapping(uint256 => address) public currentOwner;
   mapping(uint256 => Transfer) public pendingTransfer;
   mapping(uint256 => Transfer[]) public transferHistory;
 
   event TransferInitiated(uint256 indexed parcelId, address indexed from, address indexed to);
   event TransferConfirmed(uint256 indexed parcelId, address indexed from, address indexed to);
+  
+  constructor() {
+    operator = msg.sender; // Contract deployer is the operator
+  }
 
   function setInitialOwner(uint256 _parcelId, address _owner) external {
     require(currentOwner[_parcelId] == address(0), "Owner already set");
@@ -37,13 +42,14 @@ contract Ownership {
 
   function confirmTransfer(uint256 _parcelId) external {
     Transfer storage t = pendingTransfer[_parcelId];
-    require(t.to == msg.sender, "Not the buyer");
+    // Allow either the buyer OR the operator (backend) to confirm
+    require(t.to == msg.sender || msg.sender == operator, "Not the buyer or operator");
     require(!t.confirmed, "Already confirmed");
     t.confirmed = true;
-    currentOwner[_parcelId] = msg.sender;
+    currentOwner[_parcelId] = t.to; // Transfer to the intended buyer
     transferHistory[_parcelId].push(t);
     delete pendingTransfer[_parcelId];
-    emit TransferConfirmed(_parcelId, t.from, msg.sender);
+    emit TransferConfirmed(_parcelId, t.from, t.to);
   }
 
   function getHistory(uint256 _parcelId) external view returns (Transfer[] memory) {
